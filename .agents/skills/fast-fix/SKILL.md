@@ -44,7 +44,8 @@ Ações sem volta (cache limpo, processo encerrado) usam `"reversible": false` e
 
 1. **Detectar ambiente.**
     - SO: no Windows, `$PSVersionTable` e `[System.Environment]::OSVersion`; no macOS e Linux, `uname -s`.
-    - Admin: Windows `([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')`; macOS/Linux `sudo -n true 2>/dev/null && echo admin`.
+    - Admin: Windows `([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)`; macOS/Linux `sudo -n true 2>/dev/null && echo admin`.
+      - **Nunca** cheque com a string `IsInRole('Administrators')`: o nome do grupo é traduzido pelo Windows (no pt-BR chama-se "Administradores") e essa forma devolve `False` mesmo em sessão elevada. Em caso de dúvida, confirme pelo nível de integridade: `whoami /groups | Select-String 'S-1-16-12288'` (Alto = elevado).
 2. **Perguntar a queixa** em uma frase: "O que está te incomodando no computador?"
 3. **Fase 1 — diagnóstico (somente leitura).** Use, nesta ordem:
     - `fast-fix-overview` (sempre)
