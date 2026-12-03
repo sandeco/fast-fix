@@ -1,6 +1,6 @@
 # fast-fix
 
-Skills para diagnosticar e otimizar computadores lentos ou com problemas, em Windows, macOS e Linux. Funcionam no Claude Code, no Codex e no Antigravity, pelo padrão aberto [Agent Skills](https://agentskills.io/specification).
+Skills para diagnosticar e otimizar computadores lentos ou com problemas, em Windows, macOS e Linux. Funcionam no **Claude Code**, **Codex**, **Antigravity** e **OpenCode**, pelo padrão aberto [Agent Skills](https://agentskills.io/specification).
 
 O agente primeiro só **lê** o computador, gera um relatório com nota de saúde e um plano de ação, e só **altera** o que você aprovar, item por item. Antes de qualquer mudança cria um ponto de restauração, e tudo pode ser desfeito com `fast-fix-undo`.
 
@@ -20,17 +20,20 @@ bash install.sh
 
 O instalador copia as skills para as pastas globais de cada agente:
 
-| Agente | Pasta |
-|---|---|
-| Claude Code | `~/.claude/skills/` |
-| Codex | `~/.agents/skills/` |
-| Antigravity | `~/.gemini/config/skills/` |
+| Agente | Pasta | Formato |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | Agent Skills |
+| Codex | `~/.agents/skills/` | Agent Skills |
+| Antigravity | `~/.gemini/config/skills/` | Agent Skills |
+| **OpenCode** | `~/.config/opencode/skills/` | **OpenCode nativo** |
+
+> **OpenCode:** requer **reinício completo** do OpenCode (fechar e reabrir o app/terminal). O comando `/reload` não carrega novas skills.
 
 Reinicie o agente depois de instalar.
 
 ## Como usar
 
-| Comando (Claude Code e Antigravity) | Codex | O que faz |
+| Comando (Claude Code, Antigravity, OpenCode) | Codex | O que faz |
 |---|---|---|
 | `/fast-fix` | `$fast-fix` | Diagnóstico completo, relatório e plano de ação |
 | `/fast-fix-overview` | `$fast-fix-overview` | Perfil do hardware e saúde geral |
@@ -48,7 +51,7 @@ Reinicie o agente depois de instalar.
 
 Para só ver o relatório, sem nenhuma alteração: `/fast-fix report-only`.
 
-No Codex, as skills também aparecem no menu `/skills`. No Claude Code e no Codex, a `fast-fix-undo` só roda quando chamada pelo nome.
+No Codex, as skills também aparecem no menu `/skills`. No Claude Code, Codex e OpenCode, a `fast-fix-undo` só roda quando chamada pelo nome.
 
 ## Onde ficam os arquivos
 
@@ -63,9 +66,20 @@ No Codex, as skills também aparecem no menu `/skills`. No Claude Code e no Code
 
 ```
 fast-fix/
-  .agents/skills/       # as 13 skills (fonte única)
-  AGENTS.md             # regras de segurança para Codex e Antigravity
-  CLAUDE.md             # aponta para AGENTS.md (Claude Code)
-  install.ps1           # instalador Windows
-  install.sh            # instalador macOS e Linux
+  .agents/skills/           # as 13 skills (fonte única, formato Agent Skills)
+  convert_to_opencode.py    # conversor Agent Skills → OpenCode nativo
+  AGENTS.md                 # regras de segurança para Codex e Antigravity
+  CLAUDE.md                 # aponta para AGENTS.md (Claude Code)
+  install.ps1               # instalador Windows
+  install.sh                # instalador macOS e Linux
+```
+
+## Desenvolvimento
+
+As skills ficam em `.agents/skills/` no formato [Agent Skills](https://agentskills.io/specification) (YAML frontmatter + markdown). O instalador converte automaticamente para o formato nativo do OpenCode ao instalar.
+
+Para testar a conversão localmente:
+
+```bash
+python3 convert_to_opencode.py .agents/skills /tmp/opencode-test
 ```
